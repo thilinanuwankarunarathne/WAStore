@@ -1,0 +1,28 @@
+rules_version='2';
+service cloud.firestore { match /databases/{d}/documents {
+ function isAdmin(){return request.auth!=null && get(/databases/$(d)/documents/users/$(request.auth.uid)).data.role=='admin';}
+ function owns(s){return request.auth!=null && get(/databases/$(d)/documents/stores/$(s)).data.ownerId==request.auth.uid;}
+ match /users/{u}{
+  allow read: if request.auth!=null && (request.auth.uid==u || isAdmin());
+  allow create: if request.auth!=null && request.auth.uid==u && request.resource.data.role=='seller';
+  allow update, delete: if isAdmin();
+ }
+ match /stores/{s}{
+  allow read: if true;
+  allow create: if request.auth!=null && request.auth.uid==request.resource.data.ownerId && request.resource.data.status=='pending' && request.resource.data.paidMonth=='' && request.resource.data.trialEnds==0 && request.resource.data.plan==25;
+  allow update: if isAdmin() || (request.auth!=null && resource.data.ownerId==request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','logo','banner','whatsapp','description','color','facebook','instagram','tiktok','maps','delivery','freeOver','coupons','isOpen']));
+  allow delete: if isAdmin();
+  match /products/{p}{ allow read: if true; allow write: if owns(s) || isAdmin(); }
+  match /orders/{o}{
+   allow create: if request.resource.data.keys().hasOnly(['items','total','customer','phone','address','district','createdAt','status','delivery','discount','code','note']) && request.resource.data.status=='new' && request.resource.data.items.size()<=60;
+   allow read, update, delete: if owns(s) || isAdmin();
+  }
+ }
+ match /payreqs/{p}{
+  allow create: if request.auth!=null && owns(request.resource.data.slug) && request.resource.data.status=='pending';
+  allow read: if request.auth!=null && (isAdmin() || owns(resource.data.slug));
+  allow update, delete: if isAdmin();
+ }
+ match /payments/{p}{ allow read, write: if isAdmin(); }
+ match /settings/{k}{ allow read: if request.auth!=null; allow write: if isAdmin(); }
+}}

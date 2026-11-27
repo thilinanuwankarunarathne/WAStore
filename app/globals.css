@@ -1,0 +1,13 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+@layer base{body{@apply bg-gray-50 text-gray-900 antialiased}}
+@layer components{
+.btn{@apply inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50}
+.btn-ghost{@apply bg-white text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50}
+.btn-danger{@apply bg-red-600 hover:bg-red-700}
+.btn-brand{@apply bg-[var(--brand)] hover:bg-[var(--brand)] hover:opacity-90}
+.btn-sm{@apply px-3 py-1.5 text-xs}
+.inp{@apply w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100}
+.card{@apply rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100}
+.tag{@apply inline-block rounded-full px-2.5 py-0.5 text-xs font-medium bg-gray-100 text-gray-700}
+.lbl{@apply mb-1 block text-xs font-medium text-gray-500}
+}
